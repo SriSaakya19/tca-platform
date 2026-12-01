@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   title: "The Cricket Alchemist | TCA Cricket Intelligence",
   description:
     "Cricket, understood. Independent cricket intelligence for players, coaches and the game.",
+  verification: {
+    google: "uTMNjZbJb6EI9Mxb_WOUXOeJG4-1tkkiWfPRBD-3stQ",
+  },
 };
 
 export default function RootLayout({
