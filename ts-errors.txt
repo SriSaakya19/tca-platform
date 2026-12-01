@@ -1,0 +1,42 @@
+﻿app/[slug]/page.tsx(7,10): error TS2305: Module '"@/lib/statistics"' has no exported member 'getIPLStatistics'.
+app/[slug]/page.tsx(72,10): error TS7006: Parameter 'record' implicitly has an 'any' type.
+app/[slug]/page.tsx(78,10): error TS7006: Parameter 'record' implicitly has an 'any' type.
+app/[slug]/PlayerPerformanceDashboard.tsx(6,3): error TS2305: Module '"@/lib/statistics"' has no exported member 'BattingRecord'.
+app/[slug]/PlayerPerformanceDashboard.tsx(7,3): error TS2305: Module '"@/lib/statistics"' has no exported member 'BowlingRecord'.
+app/[slug]/PlayerPerformanceDashboard.tsx(119,32): error TS18046: 'count' is of type 'unknown'.
+app/[slug]/PlayerPerformanceDashboard.tsx(120,25): error TS2571: Object is of type 'unknown'.
+app/[slug]/PlayerPerformanceDashboard.tsx(120,32): error TS2571: Object is of type 'unknown'.
+app/[slug]/PlayerPerformanceDashboard.tsx(125,18): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'number'.
+app/[slug]/PlayerPerformanceDashboard.tsx(664,23): error TS2322: Type 'unknown' is not assignable to type 'number'.
+app/api/statistics/route.ts(2,10): error TS2305: Module '"@/lib/statistics"' has no exported member 'getIPLStatistics'.
+app/players/[slug]/page.tsx(7,10): error TS2305: Module '"@/lib/statistics"' has no exported member 'getIPLStatistics'.
+app/players/[slug]/page.tsx(66,10): error TS7006: Parameter 'record' implicitly has an 'any' type.
+app/players/[slug]/page.tsx(72,10): error TS7006: Parameter 'record' implicitly has an 'any' type.
+app/players/[slug]/PlayerPerformanceDashboard.tsx(6,3): error TS2305: Module '"@/lib/statistics"' has no exported member 'BattingRecord'.
+app/players/[slug]/PlayerPerformanceDashboard.tsx(7,3): error TS2305: Module '"@/lib/statistics"' has no exported member 'BowlingRecord'.
+app/players/[slug]/PlayerPerformanceDashboard.tsx(107,32): error TS18046: 'count' is of type 'unknown'.
+app/players/[slug]/PlayerPerformanceDashboard.tsx(108,25): error TS2571: Object is of type 'unknown'.
+app/players/[slug]/PlayerPerformanceDashboard.tsx(108,32): error TS2571: Object is of type 'unknown'.
+app/players/[slug]/PlayerPerformanceDashboard.tsx(112,31): error TS18046: 'count' is of type 'unknown'.
+app/players/[slug]/PlayerPerformanceDashboard.tsx(341,25): error TS2322: Type 'unknown' is not assignable to type 'number'.
+lib/player-intelligence.ts(3,10): error TS2305: Module '"@/lib/statistics"' has no exported member 'getIPLStatistics'.
+lib/player-intelligence.ts(75,27): error TS7006: Parameter 'item' implicitly has an 'any' type.
+lib/player-intelligence.ts(79,27): error TS7006: Parameter 'item' implicitly has an 'any' type.
+lib/statistics.ts(4,12): error TS2304: Cannot find name 'AllCricketStatistics'.
+lib/statistics.ts(5,11): error TS2304: Cannot find name 'PlayerGender'.
+lib/statistics.ts(6,4): error TS2304: Cannot find name 'PlayerCareerStatistics'.
+lib/statistics.ts(17,25): error TS2304: Cannot find name 'CricketFormat'.
+lib/statistics.ts(17,40): error TS2304: Cannot find name 'PlayerFormatRecord'.
+lib/statistics.ts(21,32): error TS7006: Parameter 'r' implicitly has an 'any' type.
+lib/statistics.ts(23,32): error TS7006: Parameter 'r' implicitly has an 'any' type.
+lib/statistics.ts(28,31): error TS7006: Parameter 'r' implicitly has an 'any' type.
+lib/statistics.ts(30,31): error TS7006: Parameter 'r' implicitly has an 'any' type.
+lib/statistics.ts(35,32): error TS7006: Parameter 'r' implicitly has an 'any' type.
+lib/statistics.ts(37,32): error TS7006: Parameter 'r' implicitly has an 'any' type.
+lib/statistics.ts(42,32): error TS7006: Parameter 'r' implicitly has an 'any' type.
+lib/statistics.ts(44,32): error TS7006: Parameter 'r' implicitly has an 'any' type.
+lib/statistics.ts(50,29): error TS2304: Cannot find name 'BattingRecord'.
+lib/statistics.ts(54,29): error TS2304: Cannot find name 'BowlingRecord'.
+lib/statistics.ts(61,18): error TS2304: Cannot find name 'CombinedBattingRecord'.
+lib/statistics.ts(108,18): error TS2304: Cannot find name 'CombinedBowlingRecord'.
+lib/statistics.ts(133,47): error TS18046: 'count' is of type 'unknown'.

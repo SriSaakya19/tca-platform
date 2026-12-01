@@ -1,0 +1,968 @@
+
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+/* ============================================
+   TCA CRICKET INTELLIGENCE
+   MULTI-FORMAT STATISTICS DATA LAYER
+
+   Sources:
+   - Cricsheet IPL JSON — processed CSVs
+   - Cricsheet International Test / ODI / T20I
+   - Male and Female datasets
+
+   Coverage represents files in the downloaded
+   source folders. It is not a claim of complete
+   historical career coverage.
+============================================ */
+
+const DATA_DIR = path.join(
+  process.cwd(),
+  "data",
+  "raw",
+  "processed"
+);
+
+const INTERNATIONAL_DIR = path.join(
+  DATA_DIR,
+  "international"
+);
+
+/* ---------- TYPES ---------- */
+
+export type CricketFormat = "TEST" | "ODI" | "T20I" | "IPL";
+export type PlayerGender = "male" | "female";
+
+export type BattingRecord = {
+  player_id: string;
+  player: string;
+  matches: number;
+  innings: number;
+  runs: number;
+  balls_faced: number;
+  average: number | null;
+  strike_rate: number | null;
+  fours: number;
+  sixes: number;
+  dismissals: number;
+  not_outs: number;
+};
+
+export type BowlingRecord = {
+  player_id: string;
+  player: string;
+  matches: number;
+  innings: number;
+  legal_balls: number;
+  overs: number;
+  runs_conceded: number;
+  wickets: number;
+  average: number | null;
+  economy: number;
+  strike_rate: number | null;
+  dismissal_types: Record<string, number>;
+};
+
+export type InningsRecord = {
+  match_id: string;
+  season: string;
+  innings_number: number;
+  team: string;
+  runs: number;
+  wickets: number;
+  legal_balls: number;
+  overs: number;
+  extras: number;
+  format?: CricketFormat;
+  gender?: PlayerGender;
+  date?: string;
+  wicket_events?: number;
+  super_over?: boolean;
+};
+
+export type DataQuality = {
+  source: string;
+  source_files: number;
+  successfully_processed_matches: number;
+  invalid_files: number;
+  deliveries_processed: number;
+  unique_delivery_keys: number;
+  duplicate_delivery_keys: number;
+  wicket_events: number;
+  super_over_innings_excluded: number;
+  total_runs_from_deliveries: number;
+  total_extras_from_deliveries: number;
+  batting_player_records: number;
+  bowling_player_records: number;
+  innings_records: number;
+  unresolved_player_name_occurrences: number;
+  invalid_file_details: unknown[];
+  bowler_credited_dismissals: string[];
+  non_dismissals: string[];
+};
+
+export type InternationalQuality = {
+  format: string;
+  gender: string;
+  source_files: number;
+  processed_matches: number;
+  invalid_matches: number;
+  batting_players: number;
+  bowling_players: number;
+  innings_records: number;
+  metrics?: Record<string, unknown>;
+  invalid_file_details?: unknown[];
+  definitions?: Record<string, unknown>;
+};
+
+export type FormatStatistics = {
+  format: CricketFormat;
+  gender: PlayerGender;
+  batting: BattingRecord[];
+  bowling: BowlingRecord[];
+  innings: InningsRecord[];
+  quality: DataQuality | InternationalQuality;
+  summary: {
+    matches: number;
+    innings: number;
+    deliveries: number;
+    players: number;
+    battingPlayers: number;
+    bowlingPlayers: number;
+    totalRuns: number;
+    totalWickets: number;
+  };
+};
+
+export type IPLStatistics = FormatStatistics & {
+  format: "IPL";
+  quality: DataQuality;
+  seasons: string[];
+};
+
+export type AllCricketStatistics = {
+  male: Record<CricketFormat, FormatStatistics>;
+  female: Record<"TEST" | "ODI" | "T20I", FormatStatistics>;
+};
+
+export type PlayerFormatRecord = {
+  format: CricketFormat;
+  batting: BattingRecord | null;
+  bowling: BowlingRecord | null;
+};
+
+export type CombinedBattingRecord = {
+  player_id: string;
+  player: string;
+  matches: null;
+  innings: number;
+  runs: number;
+  balls_faced: number;
+  average: number | null;
+  strike_rate: number | null;
+  fours: number;
+  sixes: number;
+  dismissals: number;
+  not_outs: number;
+};
+
+export type CombinedBowlingRecord = {
+  player_id: string;
+  player: string;
+  matches: null;
+  innings: number;
+  legal_balls: number;
+  overs: number;
+  runs_conceded: number;
+  wickets: number;
+  average: number | null;
+  economy: number;
+  strike_rate: number | null;
+  dismissal_types: Record<string, number>;
+};
+
+export type PlayerCareerStatistics = {
+  player_id: string;
+  player: string;
+  gender: PlayerGender;
+  formats: Record<CricketFormat, PlayerFormatRecord>;
+  batting: CombinedBattingRecord | null;
+  bowling: CombinedBowlingRecord | null;
+  coverage: {
+    battingFormats: CricketFormat[];
+    bowlingFormats: CricketFormat[];
+    note: string;
+  };
+};
+
+/* ---------- CSV PARSER ---------- */
+
+function parseCSV(content: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = "";
+  let insideQuotes = false;
+
+  const text = content.replace(/^\uFEFF/, "");
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const next = text[i + 1];
+
+    if (char === '"') {
+      if (insideQuotes && next === '"') {
+        field += '"';
+        i++;
+      } else {
+        insideQuotes = !insideQuotes;
+      }
+      continue;
+    }
+
+    if (char === "," && !insideQuotes) {
+      row.push(field);
+      field = "";
+      continue;
+    }
+
+    if ((char === "\n" || char === "\r") && !insideQuotes) {
+      if (char === "\r" && next === "\n") i++;
+
+      row.push(field);
+      field = "";
+
+      if (row.some((value) => value.trim() !== "")) {
+        rows.push(row);
+      }
+
+      row = [];
+      continue;
+    }
+
+    field += char;
+  }
+
+  if (insideQuotes) {
+    throw new Error("CSV contains an unclosed quoted field.");
+  }
+
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+
+    if (row.some((value) => value.trim() !== "")) {
+      rows.push(row);
+    }
+  }
+
+  return rows;
+}
+
+/* ---------- FILE READERS ---------- */
+
+async function readCSVFile(
+  filePath: string,
+  filename: string
+): Promise<Record<string, string>[]> {
+  let content: string;
+
+  try {
+    content = await readFile(filePath, "utf-8");
+  } catch {
+    throw new Error(
+      `Unable to read ${filename}. Check that ${filePath} exists.`
+    );
+  }
+
+  const rows = parseCSV(content);
+
+  if (rows.length < 2) {
+    throw new Error(`${filename} is empty or has no data rows.`);
+  }
+
+  const headers = rows[0].map((header) => header.trim());
+
+  if (new Set(headers).size !== headers.length) {
+    throw new Error(`${filename} contains duplicate column names.`);
+  }
+
+  return rows.slice(1).map((values, index) => {
+    if (values.length !== headers.length) {
+      throw new Error(
+        `${filename}: row ${index + 2} has ${values.length} fields; expected ${headers.length}.`
+      );
+    }
+
+    return Object.fromEntries(
+      headers.map((header, column) => [
+        header,
+        values[column].trim(),
+      ])
+    );
+  });
+}
+
+async function readCSV(
+  filename: string
+): Promise<Record<string, string>[]> {
+  return readCSVFile(
+    path.join(DATA_DIR, filename),
+    filename
+  );
+}
+
+async function readInternationalCSV(
+  format: "test" | "odi" | "t20i",
+  gender: PlayerGender,
+  filename: string
+): Promise<Record<string, string>[]> {
+  const filePath = path.join(
+    INTERNATIONAL_DIR,
+    format,
+    gender,
+    filename
+  );
+
+  return readCSVFile(
+    filePath,
+    `${format}/${gender}/${filename}`
+  );
+}
+
+async function readJSON<T>(filePath: string): Promise<T> {
+  let content: string;
+
+  try {
+    content = await readFile(filePath, "utf-8");
+  } catch {
+    throw new Error(`Unable to read ${filePath}.`);
+  }
+
+  try {
+    return JSON.parse(content) as T;
+  } catch {
+    throw new Error(`Invalid JSON in ${filePath}.`);
+  }
+}
+
+/* ---------- VALIDATION HELPERS ---------- */
+
+function requireColumns(
+  rows: Record<string, string>[],
+  required: string[],
+  filename: string
+) {
+  if (rows.length === 0) {
+    throw new Error(`${filename} has no records.`);
+  }
+
+  const available = Object.keys(rows[0]);
+
+  const missing = required.filter(
+    (column) => !available.includes(column)
+  );
+
+  if (missing.length > 0) {
+    throw new Error(
+      `${filename} is missing columns: ${missing.join(", ")}`
+    );
+  }
+}
+
+function numberValue(
+  value: string | undefined,
+  field: string
+): number {
+  if (value === undefined || value.trim() === "") {
+    throw new Error(`Invalid numeric value in ${field}: ${value}`);
+  }
+
+  const parsed = Number(value);
+
+  if (!Number.isFinite(parsed)) {
+    throw new Error(`Invalid numeric value in ${field}: ${value}`);
+  }
+
+  return parsed;
+}
+
+function nullableNumberValue(
+  value: string | undefined,
+  field: string
+): number | null {
+  if (value === undefined || value.trim() === "") {
+    return null;
+  }
+
+  const parsed = Number(value);
+
+  if (!Number.isFinite(parsed)) {
+    throw new Error(`Invalid numeric value in ${field}: ${value}`);
+  }
+
+  return parsed;
+}
+
+function integerValue(
+  value: string | undefined,
+  field: string
+): number {
+  const parsed = numberValue(value, field);
+
+  if (!Number.isInteger(parsed)) {
+    throw new Error(`Expected an integer in ${field}: ${value}`);
+  }
+
+  return parsed;
+}
+
+function requiredText(
+  value: string | undefined,
+  field: string
+): string {
+  if (!value || value.trim() === "") {
+    throw new Error(`Missing required text field: ${field}`);
+  }
+
+  return value.trim();
+}
+
+function booleanValue(
+  value: string | undefined,
+  field: string
+): boolean {
+  if (value === "true" || value === "1") return true;
+  if (value === "false" || value === "0") return false;
+
+  throw new Error(`Invalid boolean value in ${field}: ${value}`);
+}
+
+function parseDismissalTypes(
+  value: string | undefined,
+  player: string
+): Record<string, number> {
+  if (!value) {
+    throw new Error(`Missing dismissal_types for ${player}.`);
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(value);
+
+    if (
+      parsed === null ||
+      typeof parsed !== "object" ||
+      Array.isArray(parsed)
+    ) {
+      throw new Error("Expected a JSON object.");
+    }
+
+    const result: Record<string, number> = {};
+
+    for (const [type, count] of Object.entries(parsed)) {
+      if (
+        typeof count !== "number" ||
+        !Number.isInteger(count) ||
+        count < 0
+      ) {
+        throw new Error(`Invalid dismissal count for ${type}.`);
+      }
+
+      result[type] = count;
+    }
+
+    return result;
+  } catch (error) {
+    throw new Error(
+      `Invalid dismissal_types for ${player}: ${
+        error instanceof Error ? error.message : "Unknown error"
+      }`
+    );
+  }
+}
+
+function assertUnique(values: string[], label: string) {
+  if (new Set(values).size !== values.length) {
+    throw new Error(`Duplicate ${label} found in processed data.`);
+  }
+}
+
+/* ---------- RECORD TRANSFORMERS ---------- */
+
+function toBattingRecord(
+  row: Record<string, string>
+): BattingRecord {
+  return {
+    player_id: requiredText(row.player_id, "batting.player_id"),
+    player: requiredText(row.player, "batting.player"),
+    matches: integerValue(row.matches, "batting.matches"),
+    innings: integerValue(row.innings, "batting.innings"),
+    runs: integerValue(row.runs, "batting.runs"),
+    balls_faced: integerValue(row.balls_faced, "batting.balls_faced"),
+    average: nullableNumberValue(row.average, "batting.average"),
+    strike_rate: nullableNumberValue(row.strike_rate, "batting.strike_rate"),
+    fours: integerValue(row.fours, "batting.fours"),
+    sixes: integerValue(row.sixes, "batting.sixes"),
+    dismissals: integerValue(row.dismissals, "batting.dismissals"),
+    not_outs: integerValue(row.not_outs, "batting.not_outs"),
+  };
+}
+
+function toBowlingRecord(
+  row: Record<string, string>
+): BowlingRecord {
+  const player = requiredText(row.player, "bowling.player");
+
+  return {
+    player_id: requiredText(row.player_id, "bowling.player_id"),
+    player,
+    matches: integerValue(row.matches, "bowling.matches"),
+    innings: integerValue(row.innings, "bowling.innings"),
+    legal_balls: integerValue(row.legal_balls, "bowling.legal_balls"),
+    overs: numberValue(row.overs, "bowling.overs"),
+    runs_conceded: integerValue(row.runs_conceded, "bowling.runs_conceded"),
+    wickets: integerValue(row.wickets, "bowling.wickets"),
+    average: nullableNumberValue(row.average, "bowling.average"),
+    economy: numberValue(row.economy, "bowling.economy"),
+    strike_rate: nullableNumberValue(row.strike_rate, "bowling.strike_rate"),
+    dismissal_types: parseDismissalTypes(row.dismissal_types, player),
+  };
+}
+
+function toInningsRecord(
+  row: Record<string, string>,
+  format: CricketFormat,
+  gender: PlayerGender
+): InningsRecord {
+  const isInternational = format !== "IPL";
+
+  return {
+    match_id: requiredText(row.match_id, "innings.match_id"),
+    season: requiredText(row.season, "innings.season"),
+    innings_number: integerValue(
+      row.innings_number,
+      "innings.innings_number"
+    ),
+    team: requiredText(row.team, "innings.team"),
+    runs: integerValue(row.runs, "innings.runs"),
+    wickets: integerValue(row.wickets, "innings.wickets"),
+    legal_balls: integerValue(row.legal_balls, "innings.legal_balls"),
+    overs: numberValue(row.overs, "innings.overs"),
+    extras: integerValue(row.extras, "innings.extras"),
+    ...(isInternational
+      ? {
+          format,
+          gender,
+          date: requiredText(row.date, "innings.date"),
+          wicket_events: integerValue(
+            row.wicket_events,
+            "innings.wicket_events"
+          ),
+          super_over: booleanValue(
+            row.super_over,
+            "innings.super_over"
+          ),
+        }
+      : {}),
+  };
+}
+
+/* ---------- SHARED FORMAT LOADER ---------- */
+
+const BATTING_COLUMNS = [
+  "player_id", "player", "matches", "innings",
+  "runs", "balls_faced", "average", "strike_rate",
+  "fours", "sixes", "dismissals", "not_outs",
+];
+
+const BOWLING_COLUMNS = [
+  "player_id", "player", "matches", "innings",
+  "legal_balls", "overs", "runs_conceded", "wickets",
+  "average", "economy", "strike_rate", "dismissal_types",
+];
+
+const IPL_INNINGS_COLUMNS = [
+  "match_id", "season", "innings_number", "team",
+  "runs", "wickets", "legal_balls", "overs", "extras",
+];
+
+const INTERNATIONAL_INNINGS_COLUMNS = [
+  "format", "gender", "match_id", "season", "date",
+  "innings_number", "team", "runs", "wickets",
+  "wicket_events", "legal_balls", "overs", "extras",
+  "super_over",
+];
+
+async function loadFormatStatistics(
+  format: CricketFormat,
+  gender: PlayerGender
+): Promise<FormatStatistics> {
+  const folderFormat =
+    format === "TEST" ? "test" :
+    format === "ODI" ? "odi" :
+    format === "T20I" ? "t20i" :
+    "ipl";
+
+  const [battingRows, bowlingRows, inningsRows, quality] =
+    format === "IPL"
+      ? await Promise.all([
+          readCSV("batting.csv"),
+          readCSV("bowling.csv"),
+          readCSV("innings.csv"),
+          readJSON<DataQuality>(
+            path.join(DATA_DIR, "data_quality.json")
+          ),
+        ])
+      : await Promise.all([
+          readInternationalCSV(
+            folderFormat as "test" | "odi" | "t20i",
+            gender,
+            "batting.csv"
+          ),
+          readInternationalCSV(
+            folderFormat as "test" | "odi" | "t20i",
+            gender,
+            "bowling.csv"
+          ),
+          readInternationalCSV(
+            folderFormat as "test" | "odi" | "t20i",
+            gender,
+            "innings.csv"
+          ),
+          readJSON<InternationalQuality>(
+            path.join(
+              INTERNATIONAL_DIR,
+              folderFormat,
+              gender,
+              "data_quality.json"
+            )
+          ),
+        ]);
+
+  const label = `${format}/${gender}`;
+
+  requireColumns(battingRows, BATTING_COLUMNS, `${label}/batting.csv`);
+  requireColumns(bowlingRows, BOWLING_COLUMNS, `${label}/bowling.csv`);
+
+  requireColumns(
+    inningsRows,
+    format === "IPL"
+      ? IPL_INNINGS_COLUMNS
+      : INTERNATIONAL_INNINGS_COLUMNS,
+    `${label}/innings.csv`
+  );
+
+  const batting = battingRows.map(toBattingRecord);
+  const bowling = bowlingRows.map(toBowlingRecord);
+  const innings = inningsRows.map((row) =>
+    toInningsRecord(row, format, gender)
+  );
+
+  assertUnique(
+    batting.map((record) => record.player_id),
+    `${label} batting player ID`
+  );
+
+  assertUnique(
+    bowling.map((record) => record.player_id),
+    `${label} bowling player ID`
+  );
+
+  assertUnique(
+    innings.map(
+      (record) => `${record.match_id}-${record.innings_number}`
+    ),
+    `${label} innings key`
+  );
+
+  if (format === "IPL") {
+    const iplQuality = quality as DataQuality;
+
+    if (
+      batting.length !== iplQuality.batting_player_records ||
+      bowling.length !== iplQuality.bowling_player_records ||
+      innings.length !== iplQuality.innings_records
+    ) {
+      throw new Error(
+        "IPL CSV record counts do not match data_quality.json."
+      );
+    }
+
+    if (
+      iplQuality.invalid_files !== 0 ||
+      iplQuality.duplicate_delivery_keys !== 0 ||
+      iplQuality.unresolved_player_name_occurrences !== 0
+    ) {
+      throw new Error(
+        "IPL data quality report contains unresolved integrity issues."
+      );
+    }
+  } else {
+    const internationalQuality = quality as InternationalQuality;
+
+    if (
+      internationalQuality.invalid_matches !== 0 ||
+      batting.length !== internationalQuality.batting_players ||
+      bowling.length !== internationalQuality.bowling_players ||
+      innings.length !== internationalQuality.innings_records
+    ) {
+      throw new Error(
+        `${label} CSV record counts do not match its quality report.`
+      );
+    }
+
+    if (
+      internationalQuality.format.toLowerCase() !== folderFormat ||
+      internationalQuality.gender.toLowerCase() !== gender
+    ) {
+      throw new Error(
+        `${label} quality report has an unexpected format or gender.`
+      );
+    }
+  }
+
+  const matchIds = new Set(
+    innings.map((record) => record.match_id)
+  );
+
+  const battingIds = new Set(
+    batting.map((record) => record.player_id)
+  );
+
+  const bowlingIds = new Set(
+    bowling.map((record) => record.player_id)
+  );
+
+  const allPlayerIds = new Set([
+    ...battingIds,
+    ...bowlingIds,
+  ]);
+
+  const summary = {
+    matches: matchIds.size,
+    innings: innings.length,
+    deliveries:
+      format === "IPL"
+        ? (quality as DataQuality).deliveries_processed
+        : Number(
+            (quality as InternationalQuality).metrics?.deliveries_processed ?? 0
+          ),
+    players: allPlayerIds.size,
+    battingPlayers: batting.length,
+    bowlingPlayers: bowling.length,
+    totalRuns: innings.reduce((sum, record) => sum + record.runs, 0),
+    totalWickets: innings.reduce((sum, record) => sum + record.wickets, 0),
+  };
+
+  return {
+    format,
+    gender,
+    batting,
+    bowling,
+    innings,
+    quality,
+    summary,
+  };
+}
+
+/* ---------- EXISTING IPL SERVICE ---------- */
+
+export async function getIPLStatistics(): Promise<IPLStatistics> {
+  const data = await loadFormatStatistics("IPL", "male");
+
+  const seasons = [
+    ...new Set(data.innings.map((record) => record.season)),
+  ].sort((a, b) => Number(a) - Number(b));
+
+  return {
+    ...data,
+    format: "IPL",
+    quality: data.quality as DataQuality,
+    seasons,
+  };
+}
+
+/* ---------- ALL FORMAT DATA SERVICE ---------- */
+
+export async function getAllCricketStatistics(): Promise<AllCricketStatistics> {
+  const [
+    testMale,
+    odiMale,
+    t20iMale,
+    iplMale,
+    testFemale,
+    odiFemale,
+    t20iFemale,
+  ] = await Promise.all([
+    loadFormatStatistics("TEST", "male"),
+    loadFormatStatistics("ODI", "male"),
+    loadFormatStatistics("T20I", "male"),
+    loadFormatStatistics("IPL", "male"),
+    loadFormatStatistics("TEST", "female"),
+    loadFormatStatistics("ODI", "female"),
+    loadFormatStatistics("T20I", "female"),
+  ]);
+
+  return {
+    male: {
+      TEST: testMale,
+      ODI: odiMale,
+      T20I: t20iMale,
+      IPL: iplMale,
+    },
+    female: {
+      TEST: testFemale,
+      ODI: odiFemale,
+      T20I: t20iFemale,
+    },
+  };
+}
+
+/* ---------- PLAYER CAREER AGGREGATION ---------- */
+
+export function getPlayerCareerStatisticsFromData(
+  playerId: string,
+  allData: AllCricketStatistics,
+  gender: PlayerGender = "male"
+): PlayerCareerStatistics {
+  const formatData = allData[gender];
+
+  const formats: Record<CricketFormat, PlayerFormatRecord> = {
+    TEST: {
+      format: "TEST",
+      batting:
+        formatData.TEST.batting.find((r) => r.player_id === playerId) ?? null,
+      bowling:
+        formatData.TEST.bowling.find((r) => r.player_id === playerId) ?? null,
+    },
+    ODI: {
+      format: "ODI",
+      batting:
+        formatData.ODI.batting.find((r) => r.player_id === playerId) ?? null,
+      bowling:
+        formatData.ODI.bowling.find((r) => r.player_id === playerId) ?? null,
+    },
+    T20I: {
+      format: "T20I",
+      batting:
+        formatData.T20I.batting.find((r) => r.player_id === playerId) ?? null,
+      bowling:
+        formatData.T20I.bowling.find((r) => r.player_id === playerId) ?? null,
+    },
+    IPL: {
+      format: "IPL",
+      batting:
+        formatData.IPL.batting.find((r) => r.player_id === playerId) ?? null,
+      bowling:
+        formatData.IPL.bowling.find((r) => r.player_id === playerId) ?? null,
+    },
+  };
+
+  const battingRecords = Object.values(formats)
+    .map((item) => item.batting)
+    .filter((item): item is BattingRecord => item !== null);
+
+  const bowlingRecords = Object.values(formats)
+    .map((item) => item.bowling)
+    .filter((item): item is BowlingRecord => item !== null);
+
+  const playerName =
+    battingRecords[0]?.player ??
+    bowlingRecords[0]?.player ??
+    playerId;
+
+  const batting = battingRecords.length > 0
+    ? (() => {
+        const runs = battingRecords.reduce((s, r) => s + r.runs, 0);
+        const balls = battingRecords.reduce((s, r) => s + r.balls_faced, 0);
+        const dismissals = battingRecords.reduce((s, r) => s + r.dismissals, 0);
+
+        return {
+          player_id: playerId,
+          player: playerName,
+          matches: null as null,
+          innings: battingRecords.reduce((s, r) => s + r.innings, 0),
+          runs,
+          balls_faced: balls,
+          average: dismissals > 0 ? runs / dismissals : null,
+          strike_rate: balls > 0 ? (runs / balls) * 100 : null,
+          fours: battingRecords.reduce((s, r) => s + r.fours, 0),
+          sixes: battingRecords.reduce((s, r) => s + r.sixes, 0),
+          dismissals,
+          not_outs: battingRecords.reduce((s, r) => s + r.not_outs, 0),
+        };
+      })()
+    : null;
+
+  const bowling = bowlingRecords.length > 0
+    ? (() => {
+        const legalBalls = bowlingRecords.reduce(
+          (s, r) => s + r.legal_balls,
+          0
+        );
+        const runsConceded = bowlingRecords.reduce(
+          (s, r) => s + r.runs_conceded,
+          0
+        );
+        const wickets = bowlingRecords.reduce(
+          (s, r) => s + r.wickets,
+          0
+        );
+
+        const dismissalTypes: Record<string, number> = {};
+
+        for (const record of bowlingRecords) {
+          for (const [type, count] of Object.entries(record.dismissal_types)) {
+            dismissalTypes[type] = (dismissalTypes[type] ?? 0) + count;
+          }
+        }
+
+        return {
+          player_id: playerId,
+          player: playerName,
+          matches: null as null,
+          innings: bowlingRecords.reduce((s, r) => s + r.innings, 0),
+          legal_balls: legalBalls,
+          overs: legalBalls / 6,
+          runs_conceded: runsConceded,
+          wickets,
+          average: wickets > 0 ? runsConceded / wickets : null,
+          economy: legalBalls > 0 ? (runsConceded * 6) / legalBalls : 0,
+          strike_rate: wickets > 0 ? legalBalls / wickets : null,
+          dismissal_types: dismissalTypes,
+        };
+      })()
+    : null;
+
+  return {
+    player_id: playerId,
+    player: playerName,
+    gender,
+    formats,
+    batting,
+    bowling,
+    coverage: {
+      battingFormats: battingRecords.map((r) =>
+        Object.values(formats).find((f) => f.batting === r)!.format
+      ),
+      bowlingFormats: bowlingRecords.map((r) =>
+        Object.values(formats).find((f) => f.bowling === r)!.format
+      ),
+      note:
+        "Combined figures reflect records available in the downloaded Cricsheet datasets. They do not establish complete historical career coverage. Combined match totals are not shown because distinct player match appearances cannot be derived from these aggregate CSVs.",
+    },
+  };
+}
+
+/* ---------- PLAYER SERVICE ---------- */
+
+export async function getPlayerCareerStatistics(
+  playerId: string,
+  gender: PlayerGender = "male"
+): Promise<PlayerCareerStatistics> {
+  const allData = await getAllCricketStatistics();
+
+  return getPlayerCareerStatisticsFromData(
+    playerId,
+    allData,
+    gender
+  );
+}

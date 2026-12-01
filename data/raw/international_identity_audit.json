@@ -1,0 +1,247 @@
+{
+  "source": "Cricsheet international JSON",
+  "formats": [
+    "test",
+    "odi",
+    "t20i"
+  ],
+  "total_matches": 10082,
+  "total_innings": 21703,
+  "super_over_innings": 116,
+  "format_gender": {
+    "odi_female": 620,
+    "odi_male": 2626,
+    "t20i_female": 2250,
+    "t20i_male": 3657,
+    "test_female": 24,
+    "test_male": 905
+  },
+  "unique_registry_names": 9498,
+  "unique_global_registry_ids": 9572,
+  "missing_registry_occurrences": 0,
+  "missing_registry_names": {},
+  "missing_fields": {},
+  "duplicate_match_ids": {},
+  "global_identity_collisions": {
+    "3086f7a4": [
+      "Mohammad Nawaz",
+      "Mohammad Nawaz (3)"
+    ],
+    "6a434bd3": [
+      "KH Brunt",
+      "KH Sciver-Brunt"
+    ],
+    "5230a33d": [
+      "L Winfield",
+      "L Winfield-Hill"
+    ],
+    "f3a18a0c": [
+      "NR Sciver",
+      "NR Sciver-Brunt"
+    ],
+    "d50b2de4": [
+      "J Hayes",
+      "Julie Hayes"
+    ],
+    "e237b28c": [
+      "Mohammad Yousuf",
+      "Yousuf Youhana"
+    ],
+    "7c0055c1": [
+      "KE Broadmore",
+      "KE Ebrahim"
+    ],
+    "a9231c3f": [
+      "SR Taylor",
+      "Steven Ryan Taylor"
+    ],
+    "5661ef90": [
+      "A Sharma",
+      "Aryansh Sharma"
+    ],
+    "bafb9238": [
+      "Usman Khan",
+      "Usman Khan (2)"
+    ],
+    "25c73eb6": [
+      "A Aitken",
+      "A Aitken-Drummond"
+    ],
+    "2dc78362": [
+      "RV Hawkins",
+      "RV Scholes"
+    ],
+    "2b654eb0": [
+      "D Hannema",
+      "D van Deventer"
+    ],
+    "ce1e39da": [
+      "J Cleetus",
+      "J Peter"
+    ],
+    "21bfd654": [
+      "P Agnihotri",
+      "Pratik Agnihotri"
+    ],
+    "922e3dcc": [
+      "Kamran Khan",
+      "Kamran Khan (2)"
+    ],
+    "d52b13a6": [
+      "Abdul Shakoor",
+      "Abdul Shakoor (2)"
+    ],
+    "612a395c": [
+      "S Singh",
+      "Sukhdeep Singh"
+    ],
+    "802febe2": [
+      "J Hicks",
+      "Joanne Hicks"
+    ],
+    "078d1eb5": [
+      "V NIkolova",
+      "V Nikolova"
+    ],
+    "b7621723": [
+      "Muhammad Usman",
+      "Muhammad Usman (3)"
+    ],
+    "79a29279": [
+      "Deep Harian",
+      "Ida Bagus Nara"
+    ]
+  },
+  "scoped_identity_collisions": {
+    "test_male_3086f7a4": [
+      "Mohammad Nawaz",
+      "Mohammad Nawaz (3)"
+    ],
+    "test_female_5230a33d": [
+      "L Winfield",
+      "L Winfield-Hill"
+    ],
+    "test_female_f3a18a0c": [
+      "NR Sciver",
+      "NR Sciver-Brunt"
+    ],
+    "test_female_d50b2de4": [
+      "J Hayes",
+      "Julie Hayes"
+    ],
+    "test_male_e237b28c": [
+      "Mohammad Yousuf",
+      "Yousuf Youhana"
+    ],
+    "odi_male_3086f7a4": [
+      "Mohammad Nawaz",
+      "Mohammad Nawaz (3)"
+    ],
+    "odi_female_5230a33d": [
+      "L Winfield",
+      "L Winfield-Hill"
+    ],
+    "odi_female_f3a18a0c": [
+      "NR Sciver",
+      "NR Sciver-Brunt"
+    ],
+    "odi_female_7c0055c1": [
+      "KE Broadmore",
+      "KE Ebrahim"
+    ],
+    "odi_male_a9231c3f": [
+      "SR Taylor",
+      "Steven Ryan Taylor"
+    ],
+    "odi_male_bafb9238": [
+      "Usman Khan",
+      "Usman Khan (2)"
+    ],
+    "odi_male_e237b28c": [
+      "Mohammad Yousuf",
+      "Yousuf Youhana"
+    ],
+    "t20i_male_3086f7a4": [
+      "Mohammad Nawaz",
+      "Mohammad Nawaz (3)"
+    ],
+    "t20i_female_6a434bd3": [
+      "KH Brunt",
+      "KH Sciver-Brunt"
+    ],
+    "t20i_female_f3a18a0c": [
+      "NR Sciver",
+      "NR Sciver-Brunt"
+    ],
+    "t20i_female_7c0055c1": [
+      "KE Broadmore",
+      "KE Ebrahim"
+    ],
+    "t20i_female_25c73eb6": [
+      "A Aitken",
+      "A Aitken-Drummond"
+    ],
+    "t20i_female_2dc78362": [
+      "RV Hawkins",
+      "RV Scholes"
+    ],
+    "t20i_female_2b654eb0": [
+      "D Hannema",
+      "D van Deventer"
+    ],
+    "t20i_female_ce1e39da": [
+      "J Cleetus",
+      "J Peter"
+    ],
+    "t20i_female_5230a33d": [
+      "L Winfield",
+      "L Winfield-Hill"
+    ],
+    "t20i_male_21bfd654": [
+      "P Agnihotri",
+      "Pratik Agnihotri"
+    ],
+    "t20i_male_922e3dcc": [
+      "Kamran Khan",
+      "Kamran Khan (2)"
+    ],
+    "t20i_male_d52b13a6": [
+      "Abdul Shakoor",
+      "Abdul Shakoor (2)"
+    ],
+    "t20i_male_612a395c": [
+      "S Singh",
+      "Sukhdeep Singh"
+    ],
+    "t20i_male_5661ef90": [
+      "A Sharma",
+      "Aryansh Sharma"
+    ],
+    "t20i_female_802febe2": [
+      "J Hicks",
+      "Joanne Hicks"
+    ],
+    "t20i_female_078d1eb5": [
+      "V NIkolova",
+      "V Nikolova"
+    ],
+    "t20i_male_b7621723": [
+      "Muhammad Usman",
+      "Muhammad Usman (3)"
+    ],
+    "t20i_male_79a29279": [
+      "Deep Harian",
+      "Ida Bagus Nara"
+    ]
+  },
+  "innings_per_team": {
+    "odi_1": 6390,
+    "odi_2": 20,
+    "t20i_1": 11633,
+    "t20i_2": 90,
+    "t20i_4": 2,
+    "test_1": 256,
+    "test_2": 1598
+  },
+  "invalid_files": []
+}

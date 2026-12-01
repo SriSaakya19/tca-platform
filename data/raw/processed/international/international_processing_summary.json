@@ -1,0 +1,186 @@
+{
+  "source": "Cricsheet international JSON",
+  "formats": {
+    "test": {
+      "source_files": 929,
+      "processed_matches": 929,
+      "invalid_matches": 0,
+      "gender": {
+        "male": {
+          "processed_matches": 905,
+          "invalid_matches": 0,
+          "batting_players": 1068,
+          "bowling_players": 797,
+          "innings_records": 3362,
+          "metrics": {
+            "source_deliveries": 1741437,
+            "included_deliveries": 1741437,
+            "super_over_deliveries": 0,
+            "source_wicket_events": 29122,
+            "included_wicket_events": 29122,
+            "source_dismissals": 29073,
+            "included_dismissals": 29073,
+            "source_bowler_wickets": 28307,
+            "included_bowler_wickets": 28307,
+            "source_extras": 49519,
+            "included_extras": 49519,
+            "included_legal_balls": 1726461,
+            "excluded_super_over_innings": 0,
+            "included_innings": 3362,
+            "super_over_wicket_events": 0,
+            "super_over_dismissals": 0,
+            "super_over_runs": 0
+          }
+        },
+        "female": {
+          "processed_matches": 24,
+          "invalid_matches": 0,
+          "batting_players": 152,
+          "bowling_players": 112,
+          "innings_records": 90,
+          "metrics": {
+            "source_deliveries": 46751,
+            "included_deliveries": 46751,
+            "super_over_deliveries": 0,
+            "source_wicket_events": 743,
+            "included_wicket_events": 743,
+            "source_dismissals": 743,
+            "included_dismissals": 743,
+            "source_bowler_wickets": 710,
+            "included_bowler_wickets": 710,
+            "source_extras": 1089,
+            "included_extras": 1089,
+            "included_legal_balls": 46503,
+            "excluded_super_over_innings": 0,
+            "included_innings": 90,
+            "super_over_wicket_events": 0,
+            "super_over_dismissals": 0,
+            "super_over_runs": 0
+          }
+        }
+      }
+    },
+    "odi": {
+      "source_files": 3246,
+      "processed_matches": 3246,
+      "invalid_matches": 0,
+      "gender": {
+        "male": {
+          "processed_matches": 2626,
+          "invalid_matches": 0,
+          "batting_players": 1954,
+          "bowling_players": 1511,
+          "innings_records": 5183,
+          "metrics": {
+            "source_deliveries": 1392988,
+            "included_deliveries": 1392922,
+            "super_over_deliveries": 66,
+            "source_wicket_events": 38181,
+            "included_wicket_events": 38172,
+            "source_dismissals": 38119,
+            "included_dismissals": 38110,
+            "source_bowler_wickets": 35353,
+            "included_bowler_wickets": 35353,
+            "source_extras": 67988,
+            "included_extras": 67981,
+            "included_legal_balls": 1355471,
+            "excluded_super_over_innings": 12,
+            "included_innings": 5183,
+            "super_over_wicket_events": 9,
+            "super_over_dismissals": 9,
+            "super_over_runs": 129
+          }
+        },
+        "female": {
+          "processed_matches": 620,
+          "invalid_matches": 0,
+          "batting_players": 663,
+          "bowling_players": 500,
+          "innings_records": 1227,
+          "metrics": {
+            "source_deliveries": 324744,
+            "included_deliveries": 324698,
+            "super_over_deliveries": 46,
+            "source_wicket_events": 8947,
+            "included_wicket_events": 8941,
+            "source_dismissals": 8929,
+            "included_dismissals": 8923,
+            "source_bowler_wickets": 8133,
+            "included_bowler_wickets": 8133,
+            "source_extras": 16151,
+            "included_extras": 16150,
+            "included_legal_balls": 314697,
+            "excluded_super_over_innings": 8,
+            "included_innings": 1227,
+            "super_over_wicket_events": 6,
+            "super_over_dismissals": 6,
+            "super_over_runs": 94
+          }
+        }
+      }
+    },
+    "t20i": {
+      "source_files": 5907,
+      "processed_matches": 5907,
+      "invalid_matches": 0,
+      "gender": {
+        "male": {
+          "processed_matches": 3657,
+          "invalid_matches": 0,
+          "batting_players": 4480,
+          "bowling_players": 3349,
+          "innings_records": 7255,
+          "metrics": {
+            "source_deliveries": 822646,
+            "included_deliveries": 822245,
+            "super_over_deliveries": 401,
+            "source_wicket_events": 47044,
+            "included_wicket_events": 46998,
+            "source_dismissals": 46978,
+            "included_dismissals": 46932,
+            "source_bowler_wickets": 43179,
+            "included_bowler_wickets": 43179,
+            "source_extras": 63800,
+            "included_extras": 63740,
+            "included_legal_balls": 786582,
+            "excluded_super_over_innings": 70,
+            "included_innings": 7255,
+            "super_over_wicket_events": 46,
+            "super_over_dismissals": 46,
+            "super_over_runs": 790
+          }
+        },
+        "female": {
+          "processed_matches": 2250,
+          "invalid_matches": 0,
+          "batting_players": 2565,
+          "bowling_players": 1844,
+          "innings_records": 4470,
+          "metrics": {
+            "source_deliveries": 511618,
+            "included_deliveries": 511469,
+            "super_over_deliveries": 149,
+            "source_wicket_events": 27281,
+            "included_wicket_events": 27264,
+            "source_dismissals": 27235,
+            "included_dismissals": 27218,
+            "source_bowler_wickets": 23307,
+            "included_bowler_wickets": 23307,
+            "source_extras": 49525,
+            "included_extras": 49501,
+            "included_legal_balls": 476692,
+            "excluded_super_over_innings": 26,
+            "included_innings": 4470,
+            "super_over_wicket_events": 17,
+            "super_over_dismissals": 17,
+            "super_over_runs": 238
+          }
+        }
+      }
+    }
+  },
+  "total_source_files": 10082,
+  "total_processed_matches": 10082,
+  "total_invalid_matches": 0,
+  "note": "Coverage represents files present in the downloaded source folders. It is not a claim of complete historical international cricket coverage."
+}

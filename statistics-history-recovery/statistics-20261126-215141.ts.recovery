@@ -1,0 +1,549 @@
+
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+/* ============================================
+   TCA CRICKET INTELLIGENCE
+   IPL STATISTICS DATA LAYER
+   Source: Cricsheet IPL JSON — processed CSVs
+============================================ */
+
+const DATA_DIR = path.join(
+  process.cwd(),
+  "data",
+  "raw",
+  "processed"
+);
+
+/* ---------- TYPES ---------- */
+
+export type BattingRecord = {
+  player_id: string;
+  player: string;
+  matches: number;
+  innings: number;
+  runs: number;
+  balls_faced: number;
+  average: number | null;
+strike_rate: number | null;
+  fours: number;
+  sixes: number;
+  dismissals: number;
+  not_outs: number;
+};
+
+export type BowlingRecord = {
+  player_id: string;
+  player: string;
+  matches: number;
+  innings: number;
+  legal_balls: number;
+  overs: number;
+  runs_conceded: number;
+  wickets: number;
+  average: number | null;
+economy: number;
+strike_rate: number | null;
+  dismissal_types: Record<string, number>;
+};
+
+export type InningsRecord = {
+  match_id: string;
+  season: string;
+  innings_number: number;
+  team: string;
+  runs: number;
+  wickets: number;
+  legal_balls: number;
+  overs: number;
+  extras: number;
+};
+
+export type DataQuality = {
+  source: string;
+  source_files: number;
+  successfully_processed_matches: number;
+  invalid_files: number;
+  deliveries_processed: number;
+  unique_delivery_keys: number;
+  duplicate_delivery_keys: number;
+  wicket_events: number;
+  super_over_innings_excluded: number;
+  total_runs_from_deliveries: number;
+  total_extras_from_deliveries: number;
+  batting_player_records: number;
+  bowling_player_records: number;
+  innings_records: number;
+  unresolved_player_name_occurrences: number;
+  invalid_file_details: unknown[];
+  bowler_credited_dismissals: string[];
+  non_dismissals: string[];
+};
+
+export type IPLStatistics = {
+  batting: BattingRecord[];
+  bowling: BowlingRecord[];
+  innings: InningsRecord[];
+  quality: DataQuality;
+  seasons: string[];
+  summary: {
+    matches: number;
+    innings: number;
+    deliveries: number;
+    players: number;
+    battingPlayers: number;
+    bowlingPlayers: number;
+    totalRuns: number;
+    totalWickets: number;
+  };
+};
+
+/* ---------- CSV PARSER ---------- */
+
+// Handles quoted fields, commas inside quotes,
+// and escaped quotes ("") inside CSV values.
+
+function parseCSV(content: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = "";
+  let insideQuotes = false;
+
+  const text = content.replace(/^\uFEFF/, "");
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const next = text[i + 1];
+
+    if (char === '"') {
+      if (insideQuotes && next === '"') {
+        field += '"';
+        i++;
+      } else {
+        insideQuotes = !insideQuotes;
+      }
+      continue;
+    }
+
+    if (char === "," && !insideQuotes) {
+      row.push(field);
+      field = "";
+      continue;
+    }
+
+    if ((char === "\n" || char === "\r") && !insideQuotes) {
+      if (char === "\r" && next === "\n") {
+        i++;
+      }
+
+      row.push(field);
+      field = "";
+
+      if (row.some((value) => value.trim() !== "")) {
+        rows.push(row);
+      }
+
+      row = [];
+      continue;
+    }
+
+    field += char;
+  }
+
+  if (insideQuotes) {
+    throw new Error("CSV contains an unclosed quoted field.");
+  }
+
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+
+    if (row.some((value) => value.trim() !== "")) {
+      rows.push(row);
+    }
+  }
+
+  return rows;
+}
+
+/* ---------- CSV READER ---------- */
+
+async function readCSV(filename: string): Promise<
+  Record<string, string>[]
+> {
+  const filePath = path.join(DATA_DIR, filename);
+
+  let content: string;
+
+  try {
+    content = await readFile(filePath, "utf-8");
+  } catch {
+    throw new Error(
+      `Unable to read ${filename}. Check that ${filePath} exists.`
+    );
+  }
+
+  const rows = parseCSV(content);
+
+  if (rows.length < 2) {
+    throw new Error(`${filename} is empty or has no data rows.`);
+  }
+
+  const headers = rows[0].map((header) => header.trim());
+
+  if (new Set(headers).size !== headers.length) {
+    throw new Error(`${filename} contains duplicate column names.`);
+  }
+
+  return rows.slice(1).map((values, index) => {
+    if (values.length !== headers.length) {
+      throw new Error(
+        `${filename}: row ${index + 2} has ${values.length} fields; expected ${headers.length}.`
+      );
+    }
+
+    return Object.fromEntries(
+      headers.map((header, column) => [
+        header,
+        values[column].trim(),
+      ])
+    );
+  });
+}
+
+/* ---------- VALIDATION HELPERS ---------- */
+
+function requireColumns(
+  rows: Record<string, string>[],
+  required: string[],
+  filename: string
+) {
+  if (rows.length === 0) {
+    throw new Error(`${filename} has no records.`);
+  }
+
+  const available = Object.keys(rows[0]);
+
+  const missing = required.filter(
+    (column) => !available.includes(column)
+  );
+
+  if (missing.length > 0) {
+    throw new Error(
+      `${filename} is missing columns: ${missing.join(", ")}`
+    );
+  }
+}
+
+function numberValue(
+  value: string | undefined,
+  field: string
+): number {
+  const parsed = Number(value);
+
+  if (
+    value === undefined ||
+    value.trim() === "" ||
+    !Number.isFinite(parsed)
+  ) {
+    throw new Error(`Invalid numeric value in ${field}: ${value}`);
+  }
+
+  return parsed;
+}
+
+function integerValue(
+  value: string | undefined,
+  field: string
+): number {
+  const parsed = numberValue(value, field);
+
+  if (!Number.isInteger(parsed)) {
+    throw new Error(`Expected an integer in ${field}: ${value}`);
+  }
+
+  return parsed;
+}
+
+function requiredText(
+  value: string | undefined,
+  field: string
+): string {
+  if (!value || value.trim() === "") {
+    throw new Error(`Missing required text field: ${field}`);
+  }
+
+  return value.trim();
+}
+
+function parseDismissalTypes(
+  value: string,
+  player: string
+): Record<string, number> {
+  try {
+    const parsed: unknown = JSON.parse(value);
+
+    if (
+      parsed === null ||
+      typeof parsed !== "object" ||
+      Array.isArray(parsed)
+    ) {
+      throw new Error("Expected a JSON object.");
+    }
+
+    const result: Record<string, number> = {};
+
+    for (const [type, count] of Object.entries(parsed)) {
+      if (
+        typeof count !== "number" ||
+        !Number.isInteger(count) ||
+        count < 0
+      ) {
+        throw new Error(`Invalid dismissal count for ${type}.`);
+      }
+
+      result[type] = count;
+    }
+
+    return result;
+  } catch (error) {
+    throw new Error(
+      `Invalid dismissal_types for ${player}: ${
+        error instanceof Error ? error.message : "Unknown error"
+      }`
+    );
+  }
+}
+
+/* ---------- DATA TRANSFORMERS ---------- */
+
+function toBattingRecord(
+  row: Record<string, string>
+): BattingRecord {
+  return {
+    player_id: requiredText(row.player_id, "batting.player_id"),
+    player: requiredText(row.player, "batting.player"),
+    matches: integerValue(row.matches, "batting.matches"),
+    innings: integerValue(row.innings, "batting.innings"),
+    runs: integerValue(row.runs, "batting.runs"),
+    balls_faced: integerValue(row.balls_faced, "batting.balls_faced"),
+    average: numberValue(row.average, "batting.average"),
+    strike_rate: numberValue(row.strike_rate, "batting.strike_rate"),
+    fours: integerValue(row.fours, "batting.fours"),
+    sixes: integerValue(row.sixes, "batting.sixes"),
+    dismissals: integerValue(row.dismissals, "batting.dismissals"),
+    not_outs: integerValue(row.not_outs, "batting.not_outs"),
+  };
+}
+
+function toBowlingRecord(
+  row: Record<string, string>
+): BowlingRecord {
+  const player = requiredText(row.player, "bowling.player");
+
+  return {
+    player_id: requiredText(row.player_id, "bowling.player_id"),
+    player,
+    matches: integerValue(row.matches, "bowling.matches"),
+    innings: integerValue(row.innings, "bowling.innings"),
+    legal_balls: integerValue(row.legal_balls, "bowling.legal_balls"),
+    overs: numberValue(row.overs, "bowling.overs"),
+    runs_conceded: integerValue(
+      row.runs_conceded,
+      "bowling.runs_conceded"
+    ),
+    wickets: integerValue(row.wickets, "bowling.wickets"),
+    average: numberValue(row.average, "bowling.average"),
+    economy: numberValue(row.economy, "bowling.economy"),
+    strike_rate: numberValue(row.strike_rate, "bowling.strike_rate"),
+    dismissal_types: parseDismissalTypes(
+      row.dismissal_types,
+      player
+    ),
+  };
+}
+
+function toInningsRecord(
+  row: Record<string, string>
+): InningsRecord {
+  return {
+    match_id: requiredText(row.match_id, "innings.match_id"),
+    season: requiredText(row.season, "innings.season"),
+    innings_number: integerValue(
+      row.innings_number,
+      "innings.innings_number"
+    ),
+    team: requiredText(row.team, "innings.team"),
+    runs: integerValue(row.runs, "innings.runs"),
+    wickets: integerValue(row.wickets, "innings.wickets"),
+    legal_balls: integerValue(
+      row.legal_balls,
+      "innings.legal_balls"
+    ),
+    overs: numberValue(row.overs, "innings.overs"),
+    extras: integerValue(row.extras, "innings.extras"),
+  };
+}
+
+/* ---------- DATA QUALITY ---------- */
+
+async function readQualityReport(): Promise<DataQuality> {
+  const filePath = path.join(DATA_DIR, "data_quality.json");
+
+  let content: string;
+
+  try {
+    content = await readFile(filePath, "utf-8");
+  } catch {
+    throw new Error("Unable to read data_quality.json.");
+  }
+
+  try {
+    return JSON.parse(content) as DataQuality;
+  } catch {
+    throw new Error("data_quality.json contains invalid JSON.");
+  }
+}
+
+function assertUnique(
+  values: string[],
+  label: string
+) {
+  if (new Set(values).size !== values.length) {
+    throw new Error(`Duplicate ${label} found in processed data.`);
+  }
+}
+
+/* ---------- MAIN DATA SERVICE ---------- */
+
+export async function getIPLStatistics(): Promise<IPLStatistics> {
+  const [
+    battingRows,
+    bowlingRows,
+    inningsRows,
+    quality,
+  ] = await Promise.all([
+    readCSV("batting.csv"),
+    readCSV("bowling.csv"),
+    readCSV("innings.csv"),
+    readQualityReport(),
+  ]);
+
+  requireColumns(
+    battingRows,
+    [
+      "player_id", "player", "matches", "innings",
+      "runs", "balls_faced", "average", "strike_rate",
+      "fours", "sixes", "dismissals", "not_outs",
+    ],
+    "batting.csv"
+  );
+
+  requireColumns(
+    bowlingRows,
+    [
+      "player_id", "player", "matches", "innings",
+      "legal_balls", "overs", "runs_conceded", "wickets",
+      "average", "economy", "strike_rate", "dismissal_types",
+    ],
+    "bowling.csv"
+  );
+
+  requireColumns(
+    inningsRows,
+    [
+      "match_id", "season", "innings_number", "team",
+      "runs", "wickets", "legal_balls", "overs", "extras",
+    ],
+    "innings.csv"
+  );
+
+  const batting = battingRows.map(toBattingRecord);
+  const bowling = bowlingRows.map(toBowlingRecord);
+  const innings = inningsRows.map(toInningsRecord);
+
+  assertUnique(
+    batting.map((record) => record.player_id),
+    "batting player ID"
+  );
+
+  assertUnique(
+    bowling.map((record) => record.player_id),
+    "bowling player ID"
+  );
+
+  assertUnique(
+    innings.map(
+      (record) =>
+        `${record.match_id}-${record.innings_number}`
+    ),
+    "innings key"
+  );
+
+  // Confirm the files agree with the saved quality report.
+  if (
+    batting.length !== quality.batting_player_records ||
+    bowling.length !== quality.bowling_player_records ||
+    innings.length !== quality.innings_records
+  ) {
+    throw new Error(
+      "Processed CSV record counts do not match data_quality.json."
+    );
+  }
+
+  if (
+    quality.invalid_files !== 0 ||
+    quality.duplicate_delivery_keys !== 0 ||
+    quality.unresolved_player_name_occurrences !== 0
+  ) {
+    throw new Error(
+      "Data quality report contains unresolved integrity issues."
+    );
+  }
+
+  const seasons = [
+    ...new Set(innings.map((record) => record.season)),
+  ].sort((a, b) => Number(a) - Number(b));
+
+  const matchIds = new Set(
+    innings.map((record) => record.match_id)
+  );
+
+  const totalWickets = innings.reduce(
+    (sum, record) => sum + record.wickets,
+    0
+  );
+
+  const battingPlayerIds = new Set(
+    batting.map((record) => record.player_id)
+  );
+
+  const bowlingPlayerIds = new Set(
+    bowling.map((record) => record.player_id)
+  );
+
+  const allPlayerIds = new Set([
+    ...battingPlayerIds,
+    ...bowlingPlayerIds,
+  ]);
+
+  return {
+    batting,
+    bowling,
+    innings,
+    quality,
+    seasons,
+    summary: {
+      matches: matchIds.size,
+      innings: innings.length,
+      deliveries: quality.deliveries_processed,
+      players: allPlayerIds.size,
+      battingPlayers: batting.length,
+      bowlingPlayers: bowling.length,
+      totalRuns: innings.reduce(
+        (sum, record) => sum + record.runs,
+        0
+      ),
+      totalWickets,
+    },
+  };
+}

@@ -1,0 +1,515 @@
+/* ==========================================================
+   TCA PLAYER GROWTH — ANALYSIS PANEL CONTENT
+
+   WHY THIS FILE EXISTS
+   app/growth/page.tsx uses <style jsx>. styled-jsx only scopes
+   elements written directly inside the <main> JSX tree. The
+   panel content is created inside helper functions
+   (renderDimensionContent, renderMetricGrid, renderFormatTable),
+   so those elements never received the styled-jsx class and none
+   of their rules applied.
+
+   This file is a normal (global) stylesheet. Every selector is
+   prefixed with ".growth-page .analysis-panel", so nothing can
+   leak to other pages. Presentation only: no data, no logic.
+========================================================== */
+
+.growth-page .analysis-panel {
+  --gp-bg: #0A1931;
+  --gp-panel: #102744;
+  --gp-card: #142F50;
+  --gp-deep: #0B2038;
+  --gp-gold: #D2B48C;
+  --gp-gold-2: #DCAD79;
+  --gp-gold-3: #F0D6B5;
+  --gp-blue: #6EA6CD;
+  --gp-blue-2: #B3CFE5;
+  --gp-cream: #F4E7D6;
+  --gp-muted: #91A5B9;
+  --gp-line: rgba(195, 211, 224, 0.13);
+}
+
+.growth-page .analysis-panel *,
+.growth-page .analysis-panel *::before,
+.growth-page .analysis-panel *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Heading block ---------- */
+
+.growth-page .analysis-panel .analysis-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  margin: 0 0 30px;
+  padding: 0 0 24px;
+  border-bottom: 1px solid var(--gp-line);
+}
+
+.growth-page .analysis-panel .analysis-heading .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--gp-gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.growth-page .analysis-panel .analysis-heading .eyebrow::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gp-gold), var(--gp-blue));
+}
+
+.growth-page .analysis-panel .analysis-heading h3 {
+  width: 100%;
+  margin: 0;
+  color: var(--gp-cream);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(26px, 3vw, 37px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.growth-page .analysis-panel .analysis-heading p {
+  width: 100%;
+  max-width: 740px;
+  margin: 0;
+  color: var(--gp-muted);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+/* ---------- Sub headings ---------- */
+
+.growth-page .analysis-panel .subheading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 38px 0 18px;
+  padding: 0;
+  border: 0;
+  color: var(--gp-gold);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.17em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.growth-page .analysis-panel .subheading::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(210, 180, 140, 0.35), transparent);
+}
+
+/* ---------- Metric tiles ---------- */
+
+.growth-page .analysis-panel .metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+}
+
+/* Six metrics read better as 3 x 2 */
+.growth-page .analysis-panel .metric-grid:has(> .metric-card:nth-child(5)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.growth-page .analysis-panel .metric-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  min-width: 0;
+  min-height: 138px;
+  padding: 22px 22px 20px;
+  overflow: hidden;
+  border: 1px solid var(--gp-line);
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(110, 166, 205, 0.12), transparent 55%),
+    linear-gradient(145deg, #142F50 0%, #102744 55%, #0B2038 100%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.growth-page .analysis-panel .metric-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gp-gold), var(--gp-gold-2) 50%, var(--gp-blue));
+}
+
+.growth-page .analysis-panel .metric-card > span {
+  display: block;
+  width: 100%;
+  margin: 0;
+  color: var(--gp-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.growth-page .analysis-panel .metric-card > strong {
+  display: block;
+  width: 100%;
+  margin: 0;
+  color: var(--gp-gold-3);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Format table ---------- */
+
+.growth-page .analysis-panel .table-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid var(--gp-line);
+  border-radius: 12px;
+  background: var(--gp-deep);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gp-gold) transparent;
+}
+
+.growth-page .analysis-panel .table-wrap table {
+  display: table;
+  width: 100%;
+  min-width: 700px;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+.growth-page .analysis-panel .table-wrap th,
+.growth-page .analysis-panel .table-wrap td {
+  padding: 17px 20px;
+  border-bottom: 1px solid rgba(195, 211, 224, 0.09);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: right;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.growth-page .analysis-panel .table-wrap th {
+  background: linear-gradient(180deg, #17365B, #142F50);
+  color: var(--gp-gold);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.growth-page .analysis-panel .table-wrap td {
+  color: var(--gp-cream);
+  font-variant-numeric: tabular-nums;
+}
+
+.growth-page .analysis-panel .table-wrap th:first-child,
+.growth-page .analysis-panel .table-wrap td:first-child {
+  padding-left: 24px;
+  text-align: left;
+}
+
+.growth-page .analysis-panel .table-wrap tbody tr:nth-child(even) td {
+  background: rgba(20, 47, 80, 0.38);
+}
+
+.growth-page .analysis-panel .table-wrap tbody tr {
+  transition: background 0.2s ease;
+}
+
+.growth-page .analysis-panel .table-wrap tbody tr:hover td {
+  background: rgba(210, 180, 140, 0.08);
+}
+
+.growth-page .analysis-panel .table-wrap tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.growth-page .analysis-panel .format-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  padding: 6px 12px;
+  border: 1px solid rgba(210, 180, 140, 0.35);
+  border-radius: 999px;
+  background: rgba(210, 180, 140, 0.1);
+  color: var(--gp-gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/* ---------- Insight / priority cards ---------- */
+
+.growth-page .analysis-panel .insight-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  margin: 0;
+}
+
+.growth-page .analysis-panel .insight-list article {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  padding: 26px 26px 22px;
+  overflow: hidden;
+  border: 1px solid var(--gp-line);
+  border-left: 2px solid var(--gp-gold);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #132D4C, #0B2038);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.growth-page .analysis-panel .insight-list article:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.growth-page .analysis-panel .insight-list article > span {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 11px;
+  border: 1px solid rgba(210, 180, 140, 0.3);
+  border-radius: 999px;
+  background: rgba(210, 180, 140, 0.09);
+  color: var(--gp-gold);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.growth-page .analysis-panel .insight-list article > h4 {
+  width: 100%;
+  margin: 2px 0 0;
+  color: var(--gp-cream);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.growth-page .analysis-panel .insight-list article > p {
+  width: 100%;
+  margin: 0;
+  color: var(--gp-blue-2);
+  font-size: 13px;
+  line-height: 1.85;
+  opacity: 0.88;
+}
+
+.growth-page .analysis-panel .insight-list article > small {
+  display: block;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--gp-line);
+  color: var(--gp-muted);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  line-height: 1.7;
+}
+
+/* ---------- Notes & empty states ---------- */
+
+.growth-page .analysis-panel .method-note {
+  display: block;
+  width: 100%;
+  margin: 26px 0 0;
+  padding: 16px 20px;
+  border: 1px solid rgba(110, 166, 205, 0.22);
+  border-left: 2px solid var(--gp-blue);
+  border-radius: 0 10px 10px 0;
+  background: rgba(110, 166, 205, 0.06);
+  color: var(--gp-muted);
+  font-size: 12px;
+  line-height: 1.85;
+}
+
+.growth-page .analysis-panel .empty-note {
+  margin: 0;
+  padding: 22px;
+  border: 1px dashed rgba(210, 180, 140, 0.35);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--gp-muted);
+  font-size: 13px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.growth-page .analysis-panel .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 560px;
+  margin: 24px auto;
+  padding: 36px 20px;
+  text-align: center;
+}
+
+.growth-page .analysis-panel .empty-state .empty-symbol {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 1px solid rgba(210, 180, 140, 0.5);
+  border-radius: 16px;
+  background: rgba(210, 180, 140, 0.08);
+  color: var(--gp-gold);
+  font-size: 24px;
+}
+
+.growth-page .analysis-panel .empty-state h3 {
+  margin: 20px 0 10px;
+  color: var(--gp-cream);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.growth-page .analysis-panel .empty-state p {
+  margin: 0;
+  color: var(--gp-muted);
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+/* ---------- Hover (mouse devices only) ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .growth-page .analysis-panel .metric-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(210, 180, 140, 0.6);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28), 0 0 22px rgba(210, 180, 140, 0.1);
+  }
+
+  .growth-page .analysis-panel .insight-list article:hover {
+    transform: translateY(-4px);
+    border-color: rgba(210, 180, 140, 0.5);
+    border-left-color: var(--gp-gold);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.26);
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1000px) {
+  .growth-page .analysis-panel .metric-grid,
+  .growth-page .analysis-panel .metric-grid:has(> .metric-card:nth-child(5)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .growth-page .analysis-panel .insight-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .growth-page .analysis-panel .metric-grid,
+  .growth-page .analysis-panel .metric-grid:has(> .metric-card:nth-child(5)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .growth-page .analysis-panel .metric-card {
+    min-height: 112px;
+    gap: 14px;
+    padding: 16px 14px;
+  }
+
+  .growth-page .analysis-panel .metric-card > span {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+
+  .growth-page .analysis-panel .metric-card > strong {
+    font-size: clamp(24px, 7vw, 30px);
+  }
+
+  .growth-page .analysis-panel .insight-list article {
+    padding: 20px 18px 18px;
+  }
+
+  .growth-page .analysis-panel .table-wrap th,
+  .growth-page .analysis-panel .table-wrap td {
+    padding: 15px 14px;
+  }
+}
+
+@media (max-width: 340px) {
+  .growth-page .analysis-panel .metric-grid,
+  .growth-page .analysis-panel .metric-grid:has(> .metric-card:nth-child(5)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .growth-page .analysis-panel *,
+  .growth-page .analysis-panel *::before,
+  .growth-page .analysis-panel *::after {
+    transition-duration: 0.01ms !important;
+  }
+
+  .growth-page .analysis-panel .metric-card:hover,
+  .growth-page .analysis-panel .insight-list article:hover {
+    transform: none;
+  }
+}

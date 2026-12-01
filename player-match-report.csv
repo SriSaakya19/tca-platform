@@ -1,0 +1,61 @@
+#,player,slug,status,method,player_id,names_in_data,TEST,ODI,T20I,IPL
+1,Shubman Gill,shubman-gill,MATCHED,verified-id,b4b99816,Shubman Gill,BW,BW,B-,B-
+2,Virat Kohli,virat-kohli,MATCHED,verified-id,ba607b88,V Kohli,BW,BW,BW,BW
+3,Rohit Sharma,rohit-sharma,MATCHED,exact-name,a1cbdeeb,Rohit Sharma,--,--,B-,--
+4,KL Rahul,kl-rahul,MATCHED,exact-name,b17e2f24,KL Rahul,B-,B-,B-,B-
+5,Shreyas Iyer,shreyas-iyer,MATCHED,initials-surname,85ec8e33,SS Iyer,BW,BW,BW,BW
+6,Yashasvi Jaiswal,yashasvi-jaiswal,MATCHED,initials-surname,6c19c6e5,YBK Jaiswal,BW,B-,BW,BW
+7,Ruturaj Gaikwad,ruturaj-gaikwad,MATCHED,initials-surname,45a43fe2,RD Gaikwad,--,B-,B-,B-
+8,Sai Sudharsan,sai-sudharsan,MATCHED,initials-surname,d5130a30,B Sai Sudharsan,B-,BW,--,B-
+9,Devdutt Padikkal,devdutt-padikkal,MATCHED,initials-surname,2c25d4f5,D Padikkal,BW,--,B-,B-
+10,Tilak Varma,tilak-varma,MATCHED,exact-name,b0482a1d,Tilak Varma,--,BW,BW,BW
+11,Abhishek Sharma,abhishek-sharma,MATCHED,exact-name,f29185a1,Abhishek Sharma,--,--,BW,BW
+12,Suryakumar Yadav,suryakumar-yadav,MATCHED,initials-surname,271f83cd,SA Yadav,B-,BW,BW,BW
+13,Ishan Kishan,ishan-kishan,MATCHED,exact-name,752f7486,Ishan Kishan,B-,B-,B-,BW
+14,Rishabh Pant,rishabh-pant,MATCHED,initials-surname,919a3be2,RR Pant,B-,B-,B-,B-
+15,Dhruv Jurel,dhruv-jurel,MATCHED,exact-name,bcf325d2,Dhruv Jurel,BW,--,B-,B-
+16,Sanju Samson,sanju-samson,MATCHED,initials-surname,a4cc73aa,SV Samson,--,B-,B-,B-
+17,Hardik Pandya,hardik-pandya,MATCHED,initials-surname,dbe50b21,HH Pandya,BW,BW,BW,BW
+18,Nitish Kumar Reddy,nitish-kumar-reddy,MATCHED,verified-id,aad0c365,Nithish Kumar Reddy,BW,BW,BW,BW
+19,Ravindra Jadeja,ravindra-jadeja,MATCHED,initials-surname,fe93fd9d,RA Jadeja,BW,BW,BW,BW
+20,Axar Patel,axar-patel,AMBIGUOUS,initials-surname,,,,,,
+21,Washington Sundar,washington-sundar,MATCHED,exact-name,f19ccfad,Washington Sundar,BW,BW,BW,BW
+22,Shivam Dube,shivam-dube,MATCHED,initials-surname,a4e37e47,S Dube,--,BW,BW,BW
+23,Jasprit Bumrah,jasprit-bumrah,MATCHED,initials-surname,462411b3,JJ Bumrah,BW,BW,BW,BW
+24,Mohammed Siraj,mohammed-siraj,MATCHED,exact-name,2f49c897,Mohammed Siraj,BW,BW,BW,BW
+25,Mohammed Shami,mohammed-shami,MATCHED,exact-name,8cf9814c,Mohammed Shami,BW,BW,BW,BW
+26,Bhuvneshwar Kumar,bhuvneshwar-kumar,MATCHED,initials-surname,2e81a32d,B Kumar,BW,BW,BW,BW
+27,Arshdeep Singh,arshdeep-singh,MATCHED,exact-name,244048f6,Arshdeep Singh,--,BW,BW,BW
+28,Prasidh Krishna,prasidh-krishna,MATCHED,initials-surname,85e0cf10,M Prasidh Krishna,BW,BW,BW,BW
+29,Akash Deep,akash-deep,MATCHED,exact-name,0a67aec0,Akash Deep,BW,--,--,BW
+30,Anshul Kamboj,anshul-kamboj,MATCHED,initials-surname,fcc21ace,A Kamboj,BW,BW,--,BW
+31,Gurnoor Brar,gurnoor-brar,MATCHED,exact-name,99258814,Gurnoor Brar,--,BW,--,-W
+32,Mayank Yadav,mayank-yadav,MATCHED,initials-surname,b1ad996b,MP Yadav,--,--,BW,BW
+33,Kuldeep Yadav,kuldeep-yadav,MATCHED,exact-name,8d2c70ad,Kuldeep Yadav,BW,BW,BW,BW
+34,Ravi Bishnoi,ravi-bishnoi,MATCHED,exact-name,df064e1a,Ravi Bishnoi,--,BW,BW,BW
+35,Varun Chakaravarthy,varun-chakaravarthy,NOT FOUND,,,,,,,
+36,Yuzvendra Chahal,yuzvendra-chahal,MATCHED,initials-surname,57ee1fde,YS Chahal,--,BW,BW,BW
+37,Vaibhav Sooryavanshi,vaibhav-sooryavanshi,NOT FOUND,,,,,,,
+38,Rinku Singh,rinku-singh,AMBIGUOUS,initials-surname,,,,,,
+39,Rajat Patidar,rajat-patidar,MATCHED,initials-surname,c740ea83,RM Patidar,B-,B-,--,B-
+40,Sarfaraz Khan,sarfaraz-khan,MATCHED,initials-surname,f088b960,SN Khan,B-,--,--,BW
+41,Riyan Parag,riyan-parag,MATCHED,initials-surname,04a418e8,R Parag,--,BW,BW,BW
+42,Harshit Rana,harshit-rana,MATCHED,exact-name,77b1aa15,Harshit Rana,BW,BW,BW,BW
+43,MS Dhoni,ms-dhoni,MATCHED,exact-name,4a8a2e3b,MS Dhoni,BW,BW,B-,B-
+44,Sachin Tendulkar,sachin-tendulkar,MATCHED,initials-surname,d2c2b2d5,SR Tendulkar,BW,BW,BW,BW
+45,Yuvraj Singh,yuvraj-singh,MATCHED,exact-name,1c914163,Yuvraj Singh,BW,BW,BW,BW
+46,Rahul Dravid,rahul-dravid,MATCHED,initials-surname,0184dc35,R Dravid,B-,B-,B-,B-
+47,Sourav Ganguly,sourav-ganguly,MATCHED,initials-surname,725529bc,SC Ganguly,BW,BW,--,BW
+48,Virender Sehwag,virender-sehwag,MATCHED,initials-surname,8ba8195d,V Sehwag,BW,BW,BW,BW
+49,Shikhar Dhawan,shikhar-dhawan,MATCHED,initials-surname,0a476045,S Dhawan,BW,B-,B-,BW
+50,Suresh Raina,suresh-raina,MATCHED,initials-surname,1dc12ab9,SK Raina,BW,BW,BW,BW
+51,Sunil Gavaskar,sunil-gavaskar,NOT FOUND,,,,,,,
+52,VVS Laxman,vvs-laxman,MATCHED,exact-name,de8cce37,VVS Laxman,BW,B-,--,B-
+53,Cheteshwar Pujara,cheteshwar-pujara,MATCHED,initials-surname,d4f9dbd4,CA Pujara,BW,B-,--,B-
+54,Ajinkya Rahane,ajinkya-rahane,MATCHED,initials-surname,29e95537,AM Rahane,B-,B-,B-,BW
+55,Gautam Gambhir,gautam-gambhir,MATCHED,initials-surname,bb345e0b,G Gambhir,BW,BW,B-,B-
+56,Kapil Dev,kapil-dev,NOT FOUND,,,,,,,
+57,Ravichandran Ashwin,ravichandran-ashwin,MATCHED,initials-surname,495d42a5,R Ashwin,BW,BW,BW,BW
+58,Anil Kumble,anil-kumble,MATCHED,initials-surname,0c2730df,A Kumble,BW,BW,--,BW
+59,Zaheer Khan,zaheer-khan,MATCHED,initials-surname,91a4a398,Z Khan,BW,BW,BW,BW
+60,Harbhajan Singh,harbhajan-singh,MATCHED,exact-name,8b5b6769,Harbhajan Singh,BW,BW,BW,BW

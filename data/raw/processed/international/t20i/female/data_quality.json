@@ -1,0 +1,54 @@
+{
+  "format": "T20I",
+  "gender": "female",
+  "source_files": 2250,
+  "processed_matches": 2250,
+  "invalid_matches": 0,
+  "batting_players": 2565,
+  "bowling_players": 1844,
+  "innings_records": 4470,
+  "metrics": {
+    "source_deliveries": 511618,
+    "included_deliveries": 511469,
+    "super_over_deliveries": 149,
+    "source_wicket_events": 27281,
+    "included_wicket_events": 27264,
+    "source_dismissals": 27235,
+    "included_dismissals": 27218,
+    "source_bowler_wickets": 23307,
+    "included_bowler_wickets": 23307,
+    "source_extras": 49525,
+    "included_extras": 49501,
+    "included_legal_balls": 476692,
+    "excluded_super_over_innings": 26,
+    "included_innings": 4470,
+    "super_over_wicket_events": 17,
+    "super_over_dismissals": 17,
+    "super_over_runs": 238
+  },
+  "invalid_file_details": [],
+  "definitions": {
+    "batting_balls": "All deliveries faced except wides; no-balls count as balls faced.",
+    "legal_balls": "Excludes wides and no-balls.",
+    "bowler_runs": "Total runs less byes, legbyes and penalty runs.",
+    "bowler_wickets": [
+      "bowled",
+      "caught",
+      "caught and bowled",
+      "hit wicket",
+      "lbw",
+      "stumped"
+    ],
+    "non_dismissals": [
+      "retired hurt",
+      "retired not out"
+    ],
+    "super_overs": "Excluded from standard batting, bowling and innings CSVs.",
+    "batting_average": "Runs divided by dismissals; blank if no dismissals.",
+    "bowling_average": "Runs conceded divided by bowler-credited wickets; blank if no credited wickets.",
+    "economy": "Runs conceded multiplied by balls per over, divided by legal balls.",
+    "strike_rate_batting": "Runs divided by balls faced multiplied by 100.",
+    "strike_rate_bowling": "Legal balls divided by bowler-credited wickets.",
+    "identity": "Cricsheet registry IDs are retained as player IDs. Display-name variations are not automatically merged."
+  }
+}

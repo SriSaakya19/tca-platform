@@ -1,0 +1,184 @@
+
+export function getPlayerCareerStatisticsFromData(
+  playerId: string,
+  allData: AllCricketStatistics,
+  gender: PlayerGender = "male"
+): PlayerCareerStatistics {
+  const formatData = allData[gender];
+
+  // Shared formats available for both male and female datasets.
+  const testData = formatData.TEST;
+  const odiData = formatData.ODI;
+  const t20iData = formatData.T20I;
+
+  // IPL dataset is currently available only for male players.
+  const iplData = gender === "male" ? allData.male.IPL : null;
+
+  const formats: Record<CricketFormat, PlayerFormatRecord> = {
+    TEST: {
+      format: "TEST",
+      batting:
+        testData.batting.find((r) => r.player_id === playerId) ?? null,
+      bowling:
+        testData.bowling.find((r) => r.player_id === playerId) ?? null,
+    },
+    ODI: {
+      format: "ODI",
+      batting:
+        odiData.batting.find((r) => r.player_id === playerId) ?? null,
+      bowling:
+        odiData.bowling.find((r) => r.player_id === playerId) ?? null,
+    },
+    T20I: {
+      format: "T20I",
+      batting:
+        t20iData.batting.find((r) => r.player_id === playerId) ?? null,
+      bowling:
+        t20iData.bowling.find((r) => r.player_id === playerId) ?? null,
+    },
+    IPL: {
+      format: "IPL",
+      batting:
+        iplData?.batting.find((r) => r.player_id === playerId) ?? null,
+      bowling:
+        iplData?.bowling.find((r) => r.player_id === playerId) ?? null,
+    },
+  };
+
+  const battingRecords = Object.values(formats)
+    .map((item) => item.batting)
+    .filter((item): item is BattingRecord => item !== null);
+
+  const bowlingRecords = Object.values(formats)
+    .map((item) => item.bowling)
+    .filter((item): item is BowlingRecord => item !== null);
+
+  const playerName =
+    battingRecords[0]?.player ??
+    bowlingRecords[0]?.player ??
+    playerId;
+
+  const batting: CombinedBattingRecord | null =
+    battingRecords.length > 0
+      ? (() => {
+          const runs = battingRecords.reduce(
+            (sum, record) => sum + record.runs,
+            0
+          );
+
+          const balls = battingRecords.reduce(
+            (sum, record) => sum + record.balls_faced,
+            0
+          );
+
+          const dismissals = battingRecords.reduce(
+            (sum, record) => sum + record.dismissals,
+            0
+          );
+
+          return {
+            player_id: playerId,
+            player: playerName,
+            matches: null,
+            innings: battingRecords.reduce(
+              (sum, record) => sum + record.innings,
+              0
+            ),
+            runs,
+            balls_faced: balls,
+            average: dismissals > 0 ? runs / dismissals : null,
+            strike_rate: balls > 0 ? (runs / balls) * 100 : null,
+            fours: battingRecords.reduce(
+              (sum, record) => sum + record.fours,
+              0
+            ),
+            sixes: battingRecords.reduce(
+              (sum, record) => sum + record.sixes,
+              0
+            ),
+            dismissals,
+            not_outs: battingRecords.reduce(
+              (sum, record) => sum + record.not_outs,
+              0
+            ),
+          };
+        })()
+      : null;
+
+  const bowling: CombinedBowlingRecord | null =
+    bowlingRecords.length > 0
+      ? (() => {
+          const legalBalls = bowlingRecords.reduce(
+            (sum, record) => sum + record.legal_balls,
+            0
+          );
+
+          const runsConceded = bowlingRecords.reduce(
+            (sum, record) => sum + record.runs_conceded,
+            0
+          );
+
+          const wickets = bowlingRecords.reduce(
+            (sum, record) => sum + record.wickets,
+            0
+          );
+
+          const dismissalTypes: Record<string, number> = {};
+
+          for (const record of bowlingRecords) {
+            for (const [type, count] of Object.entries(
+              record.dismissal_types
+            )) {
+              dismissalTypes[type] =
+                (dismissalTypes[type] ?? 0) + count;
+            }
+          }
+
+          return {
+            player_id: playerId,
+            player: playerName,
+            matches: null,
+            innings: bowlingRecords.reduce(
+              (sum, record) => sum + record.innings,
+              0
+            ),
+            legal_balls: legalBalls,
+            overs: legalBalls / 6,
+            runs_conceded: runsConceded,
+            wickets,
+            average:
+              wickets > 0 ? runsConceded / wickets : null,
+            economy:
+              legalBalls > 0
+                ? (runsConceded * 6) / legalBalls
+                : 0,
+            strike_rate:
+              wickets > 0 ? legalBalls / wickets : null,
+            dismissal_types: dismissalTypes,
+          };
+        })()
+      : null;
+
+  const battingFormats = (
+    ["TEST", "ODI", "T20I", "IPL"] as const
+  ).filter((format) => formats[format].batting !== null);
+
+  const bowlingFormats = (
+    ["TEST", "ODI", "T20I", "IPL"] as const
+  ).filter((format) => formats[format].bowling !== null);
+
+  return {
+    player_id: playerId,
+    player: playerName,
+    gender,
+    formats,
+    batting,
+    bowling,
+    coverage: {
+      battingFormats: [...battingFormats],
+      bowlingFormats: [...bowlingFormats],
+      note:
+        "Combined figures reflect records available in the downloaded Cricsheet datasets. They do not establish complete historical career coverage. Combined match totals are not shown because distinct player match appearances cannot be derived from these aggregate CSVs.",
+    },
+  };
+}

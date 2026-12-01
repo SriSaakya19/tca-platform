@@ -1,0 +1,29 @@
+{
+    "source": "Cricsheet IPL JSON",
+    "source_files": 1243,
+    "successfully_processed_matches": 1243,
+    "invalid_files": 0,
+    "deliveries_processed": 295557,
+    "unique_delivery_keys": 295557,
+    "duplicate_delivery_keys": 0,
+    "wicket_events": 14674,
+    "super_over_innings_excluded": 34,
+    "total_runs_from_deliveries": 401423,
+    "total_extras_from_deliveries": 20188,
+    "batting_player_records": 741,
+    "bowling_player_records": 576,
+    "innings_records": 2480,
+    "unresolved_player_name_occurrences": 0,
+    "invalid_file_details": [],
+    "bowler_credited_dismissals": [
+        "bowled",
+        "caught",
+        "caught and bowled",
+        "hit wicket",
+        "lbw",
+        "stumped"
+    ],
+    "non_dismissals": [
+        "retired hurt"
+    ]
+}
