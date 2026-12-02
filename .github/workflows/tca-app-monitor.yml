@@ -22,23 +22,22 @@ jobs:
           pip install playwright
           playwright install --with-deps chromium
 
-      - name: Visit all apps
+      - name: Visit all 11 apps
         env:
           APP_URLS: ${{ vars.STREAMLIT_APP_URLS }}
         run: |
           cat > monitor.py <<'PY'
           import os
+          import re
           from playwright.sync_api import sync_playwright
 
-          urls = [
-              u.strip()
-              for u in os.environ.get("APP_URLS", "").replace(",", "\n").splitlines()
-              if u.strip()
-          ]
+          raw = os.environ.get("APP_URLS", "")
+          urls = re.findall(r"https?://[^\s,]+", raw)
 
           if not urls:
-              raise SystemExit("Add STREAMLIT_APP_URLS in repository Variables.")
+              raise SystemExit("No app URLs found in STREAMLIT_APP_URLS.")
 
+          print(f"Found {len(urls)} app URLs.")
           failed = []
 
           with sync_playwright() as p:
@@ -47,41 +46,49 @@ jobs:
               for url in urls:
                   page = browser.new_page()
                   try:
-                      print("Visiting:", url)
+                      print(f"VISITING: {url}")
                       response = page.goto(
                           url,
                           wait_until="domcontentloaded",
                           timeout=120000
                       )
 
+                      status = response.status if response else 0
+                      print(f"HTTP STATUS: {status}")
+
                       try:
-                          page.get_by_role(
+                          button = page.get_by_role(
                               "button",
                               name="Yes, get this app back up!",
                               exact=False
-                          ).click(timeout=10000)
-                          page.wait_for_timeout(20000)
+                          )
+                          if button.is_visible(timeout=3000):
+                              button.click(timeout=5000)
+                              page.wait_for_timeout(30000)
                       except Exception:
                           pass
 
-                      print("HTTP:", response.status if response else "No response")
-
-                      if response and response.status >= 400:
+                      if status >= 400 or status == 0:
                           failed.append(url)
 
                   except Exception as error:
-                      print("ERROR:", url, error)
+                      print(f"ERROR: {url} | {error}")
                       failed.append(url)
                   finally:
                       page.close()
 
               browser.close()
 
+          print(f"TOTAL URLS: {len(urls)}")
+          print(f"FAILED URLS: {len(failed)}")
+
           if failed:
-              print("Failed apps:", failed)
+              print("FAILED APPS:")
+              for url in failed:
+                  print(url)
               raise SystemExit(1)
 
-          print("All apps visited successfully:", len(urls))
+          print(f"SUCCESSFULLY VISITED ALL {len(urls)} APPS.")
           PY
 
           python monitor.py
