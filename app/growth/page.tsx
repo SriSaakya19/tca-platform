@@ -67,28 +67,28 @@ const DIMENSIONS: {
     number: "01",
     title: "Your Strengths",
     subtitle: "Positive evidence in the record",
-    icon: "✦",
+    icon: "âœ¦",
   },
   {
     id: "opportunities",
     number: "02",
     title: "Opportunities",
     subtitle: "Measurable areas to investigate",
-    icon: "◎",
+    icon: "â—Ž",
   },
   {
     id: "pattern",
     number: "03",
     title: "Game Pattern",
     subtitle: "Compare performance across formats",
-    icon: "⌁",
+    icon: "âŒ",
   },
   {
     id: "focus",
     number: "04",
     title: "Your Next Focus",
     subtitle: "One measurable next step",
-    icon: "↗",
+    icon: "â†—",
   },
 ];
 
@@ -128,7 +128,7 @@ function numberText(
     value == null ||
     !Number.isFinite(value)
   ) {
-    return "—";
+    return "â€”";
   }
 
   return value.toLocaleString("en-IN", {
@@ -153,7 +153,7 @@ function safeRate(
 }
 
 function rateText(value: number | null) {
-  return value === null ? "—" : value.toFixed(2);
+  return value === null ? "â€”" : value.toFixed(2);
 }
 
 function getFormatRecords(
@@ -325,7 +325,7 @@ function buildGrowthBundles(
         : bowlingWickets !== null
           ? `${numberText(bowlingWickets)} recorded wickets in ${selectedLabel}.`
           : "Explore the positive evidence available in this record.",
-    icon: "✦",
+    icon: "âœ¦",
     evidence: strengthEvidence,
     pros: strengthPros.slice(0, 2),
     improvements: strengthImprovements.slice(0, 2),
@@ -426,7 +426,7 @@ function buildGrowthBundles(
       opportunityItems.length > 0
         ? "Explore the measurable differences, not assumptions."
         : "More evidence is needed for comparison.",
-    icon: "◎",
+    icon: "â—Ž",
     evidence: [
       ...battingEvidence,
       ...bowlingEvidence,
@@ -453,7 +453,7 @@ function buildGrowthBundles(
 
       const economy = validNumber(record?.bowling?.economy);
 
-      return `${label}: Batting SR ${rateText(sr)} · Bowling economy ${rateText(economy)}`;
+      return `${label}: Batting SR ${rateText(sr)} Â· Bowling economy ${rateText(economy)}`;
     },
   );
 
@@ -509,7 +509,7 @@ function buildGrowthBundles(
       formatBatting.length >= 2
         ? "Compare scoring rates across available formats."
         : "Format comparison depends on available records.",
-    icon: "⌁",
+    icon: "âŒ",
     evidence: patternEvidence.length
       ? patternEvidence
       : ["No format-level comparison is available."],
@@ -547,7 +547,7 @@ function buildGrowthBundles(
     title: "Your Next Focus",
     subtitle: "One measurable direction for deeper analysis",
     summary: "One focus. Clear evidence. Measurable review.",
-    icon: "↗",
+    icon: "â†—",
     evidence: [
       `${availableRecords.length} format(s) contain recorded data.`,
       `Batting records: ${formatBatting.length} format(s).`,
@@ -728,7 +728,7 @@ export default function PlayerGrowthPage() {
           </p>
 
           <a href="#growth-workspace" className="hero-link">
-            EXPLORE PLAYER GROWTH <span>↗</span>
+            EXPLORE PLAYER GROWTH <span>â†—</span>
           </a>
         </div>
 
@@ -736,7 +736,7 @@ export default function PlayerGrowthPage() {
           <span className="hero-art-top">TCA / PG</span>
           <span className="hero-art-mark">PG</span>
           <span className="hero-art-bottom">
-            EVIDENCE · CONTEXT · GROWTH
+            EVIDENCE Â· CONTEXT Â· GROWTH
           </span>
           <span className="hero-orbit orbit-one" />
           <span className="hero-orbit orbit-two" />
@@ -769,7 +769,7 @@ export default function PlayerGrowthPage() {
             />
 
             <button type="submit" disabled={loading}>
-              {loading ? "LOADING..." : "ANALYSE PLAYER ↗"}
+              {loading ? "LOADING..." : "ANALYSE PLAYER â†—"}
             </button>
           </div>
 
@@ -791,9 +791,9 @@ export default function PlayerGrowthPage() {
               <span className="eyebrow">
                 PLAYER RECORD CONNECTED
               </span>
-              <h3>{career.player}</h3>
+              <h3>{career.playerName}</h3>
               <p>
-                Public match-data analysis · {selectedLabel}
+                Public match-data analysis Â· {selectedLabel}
               </p>
             </div>
 
@@ -866,8 +866,8 @@ export default function PlayerGrowthPage() {
 
               <span className="card-action">
                 {dimension === item.id
-                  ? "CURRENT VIEW ↗"
-                  : "EXPLORE ↗"}
+                  ? "CURRENT VIEW â†—"
+                  : "EXPLORE â†—"}
               </span>
             </button>
           ))}
@@ -880,7 +880,7 @@ export default function PlayerGrowthPage() {
         >
           {!career ? (
             <div className="empty-state">
-              <span className="empty-icon">✦</span>
+              <span className="empty-icon">âœ¦</span>
               <span className="eyebrow">
                 YOUR PLAYER INTELLIGENCE
               </span>
@@ -917,7 +917,7 @@ export default function PlayerGrowthPage() {
               {dimension === "pattern" && (
                 <section className="chart-panel">
                   <div className="section-label">
-                    <span className="section-symbol">▥</span>
+                    <span className="section-symbol">â–¥</span>
                     <h4>Batting strike rate by format</h4>
                   </div>
 
@@ -940,7 +940,7 @@ export default function PlayerGrowthPage() {
                   ))}
 
                   <div className="section-label bowling-label">
-                    <span className="section-symbol">▥</span>
+                    <span className="section-symbol">â–¥</span>
                     <h4>Bowling economy by format</h4>
                   </div>
 
@@ -966,7 +966,7 @@ export default function PlayerGrowthPage() {
 
               <section className="evidence-panel">
                 <div className="section-label">
-                  <span className="section-symbol">◈</span>
+                  <span className="section-symbol">â—ˆ</span>
                   <h4>Evidence from the record</h4>
                 </div>
 
@@ -976,8 +976,8 @@ export default function PlayerGrowthPage() {
                       className="evidence-chip"
                       key={`${dimension}-${format}-evidence-${index}`}
                     >
-                      <span>✓</span>
-                      <p>{item || "—"}</p>
+                      <span>âœ“</span>
+                      <p>{item || "â€”"}</p>
                     </div>
                   ))}
                 </div>
@@ -986,7 +986,7 @@ export default function PlayerGrowthPage() {
               <div className="analysis-columns">
                 <section className="insight-section positive">
                   <div className="section-label">
-                    <span className="section-symbol">✦</span>
+                    <span className="section-symbol">âœ¦</span>
                     <h4>What the data shows</h4>
                   </div>
 
@@ -1007,7 +1007,7 @@ export default function PlayerGrowthPage() {
 
                 <section className="insight-section attention">
                   <div className="section-label">
-                    <span className="section-symbol">◎</span>
+                    <span className="section-symbol">â—Ž</span>
                     <h4>Areas to investigate</h4>
                   </div>
 
@@ -1033,7 +1033,7 @@ export default function PlayerGrowthPage() {
                 </span>
 
                 <div className="next-focus-content">
-                  <span className="next-icon">↗</span>
+                  <span className="next-icon">â†—</span>
                   <p>{selectedBundle.nextFocus}</p>
                 </div>
               </section>
@@ -1044,7 +1044,7 @@ export default function PlayerGrowthPage() {
               </p>
 
               <div className="privacy-line">
-                <span className="privacy-icon">◈</span>
+                <span className="privacy-icon">â—ˆ</span>
                 Based only on public match data
               </div>
             </div>
@@ -1080,7 +1080,7 @@ export default function PlayerGrowthPage() {
         <span>THE CRICKET ALCHEMIST</span>
         <p>CRICKET, UNDERSTOOD.</p>
         <small>
-          Public match evidence · Context matters · Growth over labels
+          Public match evidence Â· Context matters Â· Growth over labels
         </small>
       </footer>
 
